@@ -4,7 +4,7 @@ name: Deploy Academy to Pages
 
 on:
   push:
-    branches: ["claude/investing-academy-platform-nra5t9"]
+    branches: ["main", "claude/investing-academy-platform-nra5t9"]
     paths: ["academy/**", ".github/workflows/deploy-pages.yml"]
   workflow_dispatch: {}
 
