@@ -1,0 +1,62 @@
+# نشر أكاديمية الاستثمار تلقائياً على GitHub Pages.
+# يبني الموقع من مجلّد academy/ وينشر الناتج. يُفعّل Pages بنفسه أول مرة.
+name: Deploy Academy to Pages
+
+on:
+  push:
+    branches: ["main", "claude/investing-academy-platform-nra5t9"]
+    paths: ["academy/**", ".github/workflows/deploy-pages.yml"]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# نسمح بنشر واحد في كل مرّة.
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: academy/package-lock.json
+
+      - name: Install dependencies
+        working-directory: academy
+        run: npm ci
+
+      - name: Build
+        working-directory: academy
+        run: npm run build
+
+      - name: Configure Pages (enable if needed)
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: academy/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
